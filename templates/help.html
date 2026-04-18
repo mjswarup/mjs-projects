@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Login Help | Student Monitoring{% endblock %}
+
+{% block content %}
+<section class="help-page">
+  <div class="help-container">
+    <div class="help-header">
+      <h1>🆘 Login Help & Support</h1>
+      <p>Find answers to common questions about accessing your account</p>
+    </div>
+
+    <div class="help-grid">
+      <div class="help-card">
+        <div class="help-icon">👤</div>
+        <h2>I forgot my password</h2>
+        <p>Click on "Forgot Password?" on the login page and enter your username. Contact your administrator for password reset.</p>
+        <a href="{{ url_for('forgot_password') }}" class="help-link">Reset Password →</a>
+      </div>
+
+      <div class="help-card">
+        <div class="help-icon">🔑</div>
+        <h2>I don't have an account</h2>
+        <p>If you're a new student or teacher, use the "Create Account" option on the login page to register.</p>
+        <a href="{{ url_for('register') }}" class="help-link">Create Account →</a>
+      </div>
+
+      <div class="help-card">
+        <div class="help-icon">👨‍🎓</div>
+        <h2>Student Login Issue</h2>
+        <p>Make sure you're using the correct username and password. Student accounts are case-sensitive. Try clearing your browser cache.</p>
+        <a href="{{ url_for('login') }}" class="help-link">Try Login →</a>
+      </div>
+
+      <div class="help-card">
+        <div class="help-icon">👨‍🏫</div>
+        <h2>Teacher Access Problems</h2>
+        <p>Teachers need proper credentials to access the attendance panel. Contact admin if you need account activation.</p>
+        <a href="{{ url_for('login') }}" class="help-link">Login →</a>
+      </div>
+
+      <div class="help-card">
+        <div class="help-icon">🔒</div>
+        <h2>Security Tips</h2>
+        <p>Never share your password with anyone. Always logout when finished, especially on shared computers.</p>
+      </div>
+
+      <div class="help-card">
+        <div class="help-icon">�️</div>
+        <h2>Deployment Precautions</h2>
+        <p>Use a strong `FLASK_SECRET_KEY`, enable HTTPS in production, and keep SMTP credentials safe in environment variables.</p>
+      </div>
+
+      <div class="help-card">
+        <div class="help-icon">�📞</div>
+        <h2>Contact Admin</h2>
+        <p>If you need further assistance, please contact your system administrator with details about the issue you're facing.</p>
+      </div>
+    </div>
+
+    <div class="faq-section">
+      <h2>Frequently Asked Questions</h2>
+      
+      <div class="faq-item">
+        <h3>Q: How often should I login?</h3>
+        <p>A: Login at the start of each day to ensure your attendance is tracked. The system auto-refreshes every 15 seconds.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>Q: What are the four daily sessions?</h3>
+        <p>A: Morning, Midday, Afternoon, and Evening. Teachers mark attendance for each session separately.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>Q: Can I change my password?</h3>
+        <p>A: Currently, contact your administrator to change your password. Security is our priority.</p>
+      </div>
+
+      <div class="faq-item">
+        <h3>Q: What does "Active/Inactive" status mean?</h3>
+        <p>A: Active means you've been active in the last 5 minutes. Inactive means no activity in the last 5 minutes.</p>
+      </div>
+    </div>
+
+    <div class="help-footer">
+      <p><a href="{{ url_for('login') }}" class="btn-back">← Back to Login</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

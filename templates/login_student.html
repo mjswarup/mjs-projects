@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Student Login | Student Monitoring{% endblock %}
+
+{% block content %}
+<section class="auth-page student-login-page">
+  <div class="auth-container-role">
+    <div class="auth-card role-login-card student-login-card">
+      <div class="role-badge student-badge">👨‍🎓 STUDENT</div>
+      
+      <div class="auth-header">
+        <h1>Student Login</h1>
+        <p>Sign in to your student account</p>
+      </div>
+
+      {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('login_role', role='student') }}" class="auth-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required placeholder="Enter your username" class="form-input" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required placeholder="Enter your password" class="form-input" />
+        </div>
+
+        <button type="submit" class="btn-login student-login-btn">Sign In</button>
+      </form>
+
+      <div class="auth-links">
+        <a href="{{ url_for('forgot_password') }}" class="link-secondary">Forgot Password?</a>
+        <a href="{{ url_for('help') }}" class="link-secondary">Need Help?</a>
+      </div>
+
+      <div class="auth-footer">
+        <p>Don't have an account? <a href="{{ url_for('register') }}" class="link-primary">Register now</a></p>
+        <p><a href="{{ url_for('index') }}" class="back-to-roles">← Back to Role Selection</a></p>
+      </div>
+    </div>
+
+    <div class="role-info student-info">
+      <div class="info-banner student-banner">
+        <h3>Student Dashboard Features</h3>
+        <ul>
+          <li>✓ Real-time attendance tracking</li>
+          <li>✓ Activity status monitoring</li>
+          <li>✓ Attendance history records</li>
+          <li>✓ Auto-refresh every 15 seconds</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

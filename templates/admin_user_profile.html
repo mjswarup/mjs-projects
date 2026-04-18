@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-section">
+      <h1>👤 User Profile</h1>
+      <p>Review and update permissions for {{ user['name'] or user['username'] }}</p>
+    </div>
+    <div class="page-meta"></div>
+  </div>
+
+  <div class="profile-grid">
+    <div class="profile-card user-profile-card">
+      <div class="profile-header">
+        <div>
+          <h2>{{ user['name'] or user['username'] }}</h2>
+          <p class="muted-text">{{ user['username'] }} · {{ user['role']|upper }}</p>
+        </div>
+        <span class="status-badge {{ 'active' if user['is_approved'] else 'pending' }}">
+          {{ 'Approved' if user['is_approved'] else 'Pending' }}
+        </span>
+      </div>
+
+      <div class="profile-details">
+        <div class="detail-row">
+          <span class="label">Roll No</span>
+          <span class="value">{{ user['roll_no'] or 'N/A' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Email</span>
+          <span class="value">{{ user['email'] or 'N/A' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Mobile</span>
+          <span class="value">{{ user['mobile'] or 'N/A' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Section</span>
+          <span class="value">{{ user['section'] or 'N/A' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Domain</span>
+          <span class="value">{{ user['domain'] or 'N/A' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="card-header">
+        <h3>Permission Controls</h3>
+        <p class="muted-text">Change role, approve registration, or revoke access.</p>
+      </div>
+
+      <form method="post" class="profile-form">
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" name="role" class="form-input">
+            <option value="student" {% if user['role'] == 'student' %}selected{% endif %}>Student</option>
+            <option value="cr" {% if user['role'] == 'cr' %}selected{% endif %}>Class Representative</option>
+            <option value="teacher" {% if user['role'] == 'teacher' %}selected{% endif %}>Teacher</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="is_approved">Approval Status</label>
+          <select id="is_approved" name="is_approved" class="form-input">
+            <option value="1" {% if user['is_approved'] == 1 %}selected{% endif %}>Approved</option>
+            <option value="0" {% if user['is_approved'] == 0 %}selected{% endif %}>Pending</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="approval-footer">
+    <a href="{{ url_for('admin_approvals') }}" class="btn-back">← Back to Approval Panel</a>
+  </div>
+</section>
+{% endblock %}

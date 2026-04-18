@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | Student Monitoring{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-section">
+      <h1>Your Dashboard</h1>
+      <p>Monitor your attendance and activity status in real time</p>
+    </div>
+    <div class="page-meta">
+      <span class="badge badge-success">Connected</span>
+    </div>
+  </div>
+
+  <div class="status-cards-row">
+    <div class="status-card-large">
+      <div class="status-header-large">
+        <h3>Current Status</h3>
+        <div class="status-indicator {{ status|lower }}">
+          <span class="pulse"></span>
+          {{ status }}
+        </div>
+      </div>
+      <p class="status-desc">Auto-updates every 15 seconds</p>
+    </div>
+
+    <div class="status-card-info">
+      <div class="info-item">
+        <span class="info-label">Last Activity</span>
+        <p id="lastActivity" class="info-value">{{ activity.last_activity }}</p>
+      </div>
+    </div>
+
+    <div class="status-card-info">
+      <div class="info-item">
+        <span class="info-label">Login Time</span>
+        <p id="loginTime" class="info-value">{{ activity.login_time }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="analytics-section">
+    <div class="attendance-overview">
+      <div class="card-header-large">
+        <h2>Attendance Summary</h2>
+        <span class="summary-indicator">This Session</span>
+      </div>
+      
+      <div class="attendance-stats">
+        <div class="stat-block present-block">
+          <div class="stat-icon">✓</div>
+          <div class="stat-details">
+            <p class="stat-label">Present</p>
+            <p class="stat-number">{{ attendance_chart.present }}</p>
+          </div>
+        </div>
+        <div class="stat-block absent-block">
+          <div class="stat-icon">✗</div>
+          <div class="stat-details">
+            <p class="stat-label">Absent</p>
+            <p class="stat-number">{{ attendance_chart.absent }}</p>
+          </div>
+        </div>
+        <div class="stat-block pending-block">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-details">
+            <p class="stat-label">Pending</p>
+            <p class="stat-number">{{ attendance_chart.pending }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="attendance-chart-card">
+      <div class="card-header-large">
+        <h2>Attendance Trend</h2>
+        <span class="chart-indicator">Percentage</span>
+      </div>
+      
+      <div class="chart-visualization">
+        <div class="chart-row">
+          <div class="chart-label">Present</div>
+          <div class="chart-bar-container">
+            <div class="chart-bar present-bar" style="width: {{ attendance_chart.present_pct }}%"></div>
+          </div>
+          <div class="chart-percent">{{ attendance_chart.present_pct }}%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">Absent</div>
+          <div class="chart-bar-container">
+            <div class="chart-bar absent-bar" style="width: {{ attendance_chart.absent_pct }}%"></div>
+          </div>
+          <div class="chart-percent">{{ attendance_chart.absent_pct }}%</div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">Pending</div>
+          <div class="chart-bar-container">
+            <div class="chart-bar pending-bar" style="width: {{ attendance_chart.pending_pct }}%"></div>
+          </div>
+          <div class="chart-percent">{{ attendance_chart.pending_pct }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="records-section">
+    <div class="table-header">
+      <h2>Attendance History</h2>
+      <div class="table-actions">
+        <span class="record-count">{{ attendance_records|length }} records</span>
+      </div>
+    </div>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>📅 Date</th>
+            <th>⏰ Session</th>
+            <th>✓ Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if attendance_records %}
+            {% for row in attendance_records %}
+              <tr class="row-{{ row.status|lower }}">
+                <td><span class="date-badge">{{ row.date }}</span></td>
+                <td><span class="session-badge">{{ row.period }}</span></td>
+                <td><span class="attendance-badge attendance-{{ row.status|lower }}">{{ row.status }}</span></td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="3" class="empty-state">No attendance records yet</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const statusElement = document.querySelector(".status-indicator");
+    const lastActivityElement = document.getElementById("lastActivity");
+    const loginTimeElement = document.getElementById("loginTime");
+
+    async function refreshStatus() {
+      if (!statusElement || !lastActivityElement || !loginTimeElement) {
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/status");
+        if (!response.ok) {
+          return;
+        }
+
+        const data = await response.json();
+        statusElement.textContent = data.status;
+        statusElement.className = `status-indicator ${data.status.toLowerCase()}`;
+        const pulse = document.createElement("span");
+        pulse.className = "pulse";
+        statusElement.prepend(pulse);
+        lastActivityElement.textContent = data.last_activity;
+        loginTimeElement.textContent = data.login_time;
+      } catch (error) {
+        console.warn("Unable to refresh status", error);
+      }
+    }
+
+    if (statusElement) {
+      refreshStatus();
+      setInterval(refreshStatus, 15000);
+    }
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Student Approvals | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-section">
+      <h1>👥 Student Approval Management</h1>
+      <p>Manage student registrations and approvals</p>
+    </div>
+    <div class="page-meta"></div>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  <div class="metrics-grid">
+    <div class="stat-block pending-block">
+      <span class="summary-label">Pending Approvals</span>
+      <p class="summary-number">{{ pending_count }}</p>
+      <span class="metric-indicator">Awaiting review</span>
+    </div>
+    <div class="stat-block">
+      <span class="summary-label">Approved Students</span>
+      <p class="summary-number">{{ approved_count }}</p>
+      <span class="metric-indicator">Active accounts</span>
+    </div>
+  </div>
+
+  <!-- Pending Students Section -->
+  {% if pending_students %}
+    <div class="approval-section">
+      <h2>⏳ Pending Approvals ({{ pending_count }})</h2>
+      <div class="students-grid">
+        {% for student in pending_students %}
+          <div class="student-card pending-card">
+            <div class="student-header">
+              <h3>{{ student['name'] }}</h3>
+              <span class="status-badge pending">Pending</span>
+            </div>
+
+            <div class="student-details">
+              <div class="detail-row">
+                <span class="label">Roll No:</span>
+                <span class="value">{{ student['roll_no'] }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Email:</span>
+                <span class="value">{{ student['email'] }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Mobile:</span>
+                <span class="value">{{ student['mobile'] }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Section:</span>
+                <span class="value">{{ student['section'] }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Domain:</span>
+                <span class="domain-badge {{ student['domain']|lower }}">{{ student['domain'] }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Role:</span>
+                <span class="value">{{ student['role']|upper }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Username:</span>
+                <span class="value">{{ student['username'] }}</span>
+              </div>
+            </div>
+
+            <div class="student-actions">
+              <a href="{{ url_for('admin_user_profile', user_id=student['id']) }}" class="btn-primary">View Profile</a>
+              <form method="post" class="inline-form">
+                <input type="hidden" name="student_id" value="{{ student['id'] }}" />
+                <button type="submit" name="action" value="approve" class="btn-approve">✓ Approve</button>
+              </form>
+              <form method="post" class="inline-form">
+                <input type="hidden" name="student_id" value="{{ student['id'] }}" />
+                <button type="submit" name="action" value="reject" class="btn-reject">✗ Reject</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">✓</div>
+      <h2>All Clear!</h2>
+      <p>No pending student approvals at the moment</p>
+    </div>
+  {% endif %}
+
+  <!-- Approved Students Section -->
+  {% if approved_students %}
+    <div class="approval-section">
+      <h2>✓ Approved Students ({{ approved_count }})</h2>
+      
+      <div class="table-wrapper">
+        <table class="students-table">
+          <thead>
+            <tr>
+              <th>Roll No</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Mobile</th>
+              <th>Section</th>
+              <th>Domain</th>
+              <th>Role</th>
+              <th>Username</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in approved_students %}
+              <tr>
+                <td><strong>{{ student['roll_no'] }}</strong></td>
+                <td>{{ student['name'] }}</td>
+                <td>{{ student['email'] }}</td>
+                <td>{{ student['mobile'] }}</td>
+                <td><span class="domain-badge {{ student['domain']|lower }}">{{ student['domain'] }}</span></td>
+                <td>{{ student['role']|upper }}</td>
+                <td><code>{{ student['username'] }}</code></td>
+                <td>
+                  <a href="{{ url_for('admin_user_profile', user_id=student['id']) }}" class="btn-primary">Profile</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="approval-footer">
+    <a href="{{ url_for('admin') }}" class="btn-back">← Back to Admin Panel</a>
+  </div>
+</section>
+
+.student-details {
+  margin-bottom: 1.5rem;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row .label {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.detail-row .value {
+  color: var(--text);
+  word-break: break-all;
+}
+
+.detail-row code {
+  background: #f3f4f6;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.domain-badge {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: white;
+}
+
+.domain-badge.cse {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.domain-badge.ece {
+  background: linear-gradient(135deg, #ec4899, #be185d);
+}
+
+.domain-badge.mech {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.domain-badge.eee {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.student-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.inline-form {
+  flex: 1;
+}
+
+.inline-form button {
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-approve {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.btn-approve:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.btn-reject {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.btn-reject:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.students-table thead {
+  background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+  border-bottom: 2px solid var(--border);
+}
+
+.students-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.students-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.students-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.empty-state h2 {
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.approval-footer {
+  text-align: center;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--border);
+}
+
+.btn-back {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--primary);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+
+.btn-back:hover {
+  background: #2563eb;
+}
+
+@media (max-width: 768px) {
+  .students-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .approval-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .students-table {
+    font-size: 0.9rem;
+  }
+
+  .students-table th,
+  .students-table td {
+    padding: 0.75rem;
+  }
+}
+</style>
+{% endblock %}

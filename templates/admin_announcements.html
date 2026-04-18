@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-section">
+      <h1>Announcements</h1>
+      <p>Create a notice and distribute it via email to approved student accounts.</p>
+    </div>
+    <div class="page-meta">
+      <a href="{{ url_for('admin') }}" class="btn-approvals">← Back to Admin Dashboard</a>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card metric-active">
+      <div class="metric-icon">📣</div>
+      <div class="metric-content">
+        <h3>Announcements</h3>
+        <p class="metric-value">{{ announcements|length }}</p>
+        <span class="metric-indicator">Most recent first</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="announcement-grid">
+    <div class="announcement-card">
+      <h2>Publish New Announcement</h2>
+      <form method="post" class="auth-form">
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" required class="form-input" placeholder="Announcement title" />
+        </div>
+        <div class="form-group">
+          <label for="content">Message</label>
+          <textarea id="content" name="content" required class="form-input" rows="6" placeholder="Write your announcement here..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Send Announcement</button>
+      </form>
+    </div>
+
+    <div class="announcement-card announcement-list-card">
+      <h2>Recent Announcements</h2>
+      {% if announcements %}
+        <div class="announcement-list">
+          {% for announcement in announcements %}
+            <div class="announcement-item">
+              <div class="announcement-header">
+                <strong>{{ announcement['title'] }}</strong>
+                <span>{{ announcement['created_at'][:16].replace('T', ' ') }}</span>
+              </div>
+              <p>{{ announcement['content'] }}</p>
+              <div class="announcement-footer">
+                <span>By {{ announcement['created_by'] }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">No announcements have been published yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

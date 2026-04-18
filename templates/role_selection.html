@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Student Monitoring System{% endblock %}
+
+{% block content %}
+<section class="role-selection-page">
+  <div class="role-selection-container">
+    <div class="selection-header">
+      <h1>Welcome to Student Monitoring System</h1>
+      <p>Select your role to continue</p>
+    </div>
+
+    <div class="role-cards-grid">
+      <div class="role-card student-card">
+        <div class="role-icon">👨‍🎓</div>
+        <h2>Student</h2>
+        <p>Track your attendance and monitor your activity</p>
+        <a href="{{ url_for('login_role', role='student') }}" class="role-btn student-btn">Sign In as Student</a>
+      </div>
+
+      <div class="role-card teacher-card">
+        <div class="role-icon">👨‍🏫</div>
+        <h2>Teacher</h2>
+        <p>Manage attendance for daily sessions</p>
+        <a href="{{ url_for('login_role', role='teacher') }}" class="role-btn teacher-btn">Sign In as Teacher</a>
+      </div>
+
+      <div class="role-card admin-card">
+        <div class="role-icon">👨‍💼</div>
+        <h2>Administrator</h2>
+        <p>Monitor and manage all system data</p>
+        <a href="{{ url_for('login_role', role='admin') }}" class="role-btn admin-btn">Sign In as Admin</a>
+      </div>
+    </div>
+
+    <div class="selection-footer">
+      <p>Don't have an account? <a href="{{ url_for('register') }}" class="footer-link">Register here</a></p>
+      <p><a href="{{ url_for('help') }}" class="footer-link">Need help? Visit support</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

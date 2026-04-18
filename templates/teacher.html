@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Panel | Student Monitoring{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-section">
+      <h1>Attendance Session</h1>
+      <p>Mark student attendance for the selected session</p>
+    </div>
+    <div class="page-meta">
+      <span class="badge badge-info">Teacher Mode</span>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="stat-block">
+      <span class="summary-label">Session Period</span>
+      <p class="summary-number">{{ selected_period }}</p>
+    </div>
+    <div class="stat-block">
+      <span class="summary-label">Date</span>
+      <p class="summary-number">{{ today }}</p>
+    </div>
+    <div class="stat-block present-block">
+      <span class="summary-label">Present</span>
+      <p class="summary-number">{{ present_count }}</p>
+    </div>
+    <div class="stat-block absent-block">
+      <span class="summary-label">Absent</span>
+      <p class="summary-number">{{ absent_count }}</p>
+    </div>
+  </div>
+
+  {% if notifications %}
+  <div class="form-card notification-panel">
+    <h2>Parent Notification Preview</h2>
+    <p class="notification-note">Messages shown below are auto-generated for students absent in the first two sessions.</p>
+    <div class="notification-list">
+      {% for note in notifications %}
+        <div class="notification-card">
+          <div class="notification-header">
+            <span>{{ note.student }}</span>
+            <span class="notification-mobile">{{ note.mobile }}</span>
+          </div>
+          <p>{{ note.message }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="form-card">
+    <form method="post" action="{{ url_for('teacher') }}">
+      <div class="form-section">
+        <label for="period" class="form-label">Select Session Period</label>
+        <div class="select-wrapper">
+          <select name="period" id="period" class="form-select">
+            {% for session_name in sessions %}
+              <option value="{{ session_name }}" {% if session_name == selected_period %}selected{% endif %}>
+                {{ session_name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="attendance-table-section">
+        <h2>Mark Attendance</h2>
+        <div class="table-container">
+          <table class="data-table attendance-table">
+            <thead>
+              <tr>
+                <th>👤 Student Name</th>
+                <th>✓ Presence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for student in students %}
+                {% if attendance_map.get(student.id, 'Absent') == 'Present' %}
+                  <tr class="row-present">
+                {% else %}
+                  <tr class="row-absent">
+                {% endif %}
+                    <td>
+                      <span class="student-name">{{ student.username }}</span>
+                    </td>
+                    <td>
+                      <div class="attendance-selector">
+                        <select name="status_{{ student.id }}" class="status-select">
+                          <option value="Present" {% if attendance_map.get(student.id, 'Absent') == 'Present' %}selected{% endif %}>✓ Present</option>
+                          <option value="Absent" {% if attendance_map.get(student.id, 'Absent') == 'Absent' %}selected{% endif %}>✗ Absent</option>
+                        </select>
+                      </div>
+                    </td>
+                  </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">📤 Submit Attendance</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+

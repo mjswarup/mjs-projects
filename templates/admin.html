@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel | Student Monitoring{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-section">
+      <h1>Admin Dashboard</h1>
+      <p>Real-time student activity monitoring and attendance analytics</p>
+    </div>
+    <div class="page-meta">
+      <a href="{{ url_for('admin_users') }}" class="btn-approvals" style="margin-right: 1rem;">👤 User Management</a>
+      <a href="{{ url_for('admin_announcements') }}" class="btn-approvals" style="margin-right: 1rem;">📣 Announcements</a>
+      <a href="{{ url_for('admin_approvals') }}" class="btn-approvals" style="margin-right: 1rem;">👥 Student Approvals</a>
+      <span class="badge badge-info">Live</span>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card metric-active">
+      <div class="metric-icon">👥</div>
+      <div class="metric-content">
+        <h3>Active Students</h3>
+        <p class="metric-value">{{ status_summary['Active'] }}</p>
+        <span class="metric-indicator">Online Now</span>
+      </div>
+    </div>
+    <div class="metric-card metric-inactive">
+      <div class="metric-icon">⏸️</div>
+      <div class="metric-content">
+        <h3>Inactive Students</h3>
+        <p class="metric-value">{{ status_summary['Inactive'] }}</p>
+        <span class="metric-indicator">Away</span>
+      </div>
+    </div>
+    <div class="metric-card metric-total">
+      <div class="metric-icon">📊</div>
+      <div class="metric-content">
+        <h3>Total Records</h3>
+        <p class="metric-value">{{ attendance_records|length }}</p>
+        <span class="metric-indicator">All Time</span>
+      </div>
+    </div>
+  </div>
+
+  {% set total_students = status_summary['Active'] + status_summary['Inactive'] %}
+  {% if total_students > 0 %}
+    {% set active_pct = (status_summary['Active'] * 100 / total_students)|int %}
+    {% set inactive_pct = (status_summary['Inactive'] * 100 / total_students)|int %}
+  {% else %}
+    {% set active_pct = 0 %}
+    {% set inactive_pct = 0 %}
+  {% endif %}
+
+  <div class="analytics-container">
+    <div class="analytics-card">
+      <div class="card-header">
+        <h2>Activity Status</h2>
+        <span class="card-badge">Distribution</span>
+      </div>
+      <div class="status-visualization">
+        <div class="status-item">
+          <div class="status-header">
+            <span class="status-label">Active</span>
+            <span class="status-count">{{ status_summary['Active'] }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill active" style="width: {{ active_pct }}%"></div>
+          </div>
+          <span class="status-percent">{{ active_pct }}%</span>
+        </div>
+        <div class="status-item">
+          <div class="status-header">
+            <span class="status-label">Inactive</span>
+            <span class="status-count">{{ status_summary['Inactive'] }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill inactive" style="width: {{ inactive_pct }}%"></div>
+          </div>
+          <span class="status-percent">{{ inactive_pct }}%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="data-tables">
+    <div class="table-wrapper">
+      <div class="table-header">
+        <h2>Student Activity</h2>
+        <div class="table-actions">
+          <span class="record-count">{{ students|length }} students</span>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>👤 Student Name</th>
+              <th>🔐 Login Time</th>
+              <th>⏱️ Last Activity</th>
+              <th>🟢 Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if students %}
+              {% for student in students %}
+                <tr class="row-{{ student.status|lower }}">
+                  <td><span class="student-name">{{ student.username }}</span></td>
+                  <td><span class="time-badge">{{ student.login_time }}</span></td>
+                  <td><span class="time-badge">{{ student.last_activity }}</span></td>
+                  <td><span class="status-badge status-{{ student.status|lower }}">{{ student.status }}</span></td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="empty-state">No students available</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <div class="table-header">
+        <h2>Attendance Records</h2>
+        <div class="table-actions">
+          <span class="record-count">{{ attendance_records|length }} records</span>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>👤 Student</th>
+              <th>📅 Date</th>
+              <th>⏰ Session</th>
+              <th>✓ Status</th>
+              <th>⚙️ Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if attendance_records %}
+              {% for row in attendance_records %}
+                <tr class="row-{{ row.status|lower }}">
+                  <td><span class="student-name">{{ row.student_name }}</span></td>
+                  <td><span class="date-badge">{{ row.date }}</span></td>
+                  <td><span class="session-badge">{{ row.period }}</span></td>
+                  <td><span class="attendance-badge attendance-{{ row.status|lower }}">{{ row.status }}</span></td>
+                  <td>
+                    <a href="{{ url_for('edit_attendance', record_id=row.id) }}" class="btn-edit-small">✏️ Edit</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="empty-state">No attendance records found</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-footer">
+    <p>© 2026 JYOTHI SWARUP. All rights reserved. | Last updated: <span class="timestamp">Now</span></p>
+  </div>
+</section>
+{% endblock %}

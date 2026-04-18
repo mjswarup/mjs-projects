@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Student Monitoring{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="app-header">
+      <div class="brand">📊 Student Monitoring System</div>
+      <nav class="nav-links">
+        {% if session.username %}
+          <span class="nav-welcome">{{ session.username }} <span class="role-badge role-{{ session.role }}">{{ session.role }}</span></span>
+          {% if session.role in ['student', 'cr'] %}
+            <a href="{{ url_for('dashboard') }}" class="nav-link">📚 Dashboard</a>
+          {% elif session.role == 'teacher' %}
+            <a href="{{ url_for('teacher') }}" class="nav-link">📝 Attendance</a>
+          {% elif session.role == 'admin' %}
+            <a href="{{ url_for('admin') }}" class="nav-link">👥 Monitor</a>
+          {% endif %}
+          <a href="{{ url_for('help') }}" class="nav-link help-link">❓ Help</a>
+          <a class="nav-link logout" href="{{ url_for('logout') }}">🚪 Logout</a>
+        {% else %}
+          <a href="{{ url_for('index') }}" class="nav-link">🔐 Login</a>
+          <a href="{{ url_for('register') }}" class="nav-link">📝 Register</a>
+          <a href="{{ url_for('help') }}" class="nav-link help-link">❓ Help</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    <main class="main-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-container">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      <p>Built with Flask, SQLite, HTML5, and CSS3.</p>
+    </footer>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

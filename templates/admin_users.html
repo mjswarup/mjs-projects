@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}User Management | Admin Panel{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+  <div class="page-header">
+    <div class="page-title-section">
+      <h1>User Management</h1>
+      <p>All non-admin users in one place, with direct profile access.</p>
+    </div>
+    <div class="page-meta">
+      <a href="{{ url_for('admin') }}" class="btn-approvals">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card metric-active">
+      <div class="metric-icon">👤</div>
+      <div class="metric-content">
+        <h3>Total Users</h3>
+        <p class="metric-value">{{ total_users }}</p>
+        <span class="metric-indicator">Students, CRs, Teachers</span>
+      </div>
+    </div>
+    <div class="metric-card metric-inactive">
+      <div class="metric-icon">🎓</div>
+      <div class="metric-content">
+        <h3>Students</h3>
+        <p class="metric-value">{{ role_counts['student'] }}</p>
+      </div>
+    </div>
+    <div class="metric-card metric-total">
+      <div class="metric-icon">📣</div>
+      <div class="metric-content">
+        <h3>Class Reps</h3>
+        <p class="metric-value">{{ role_counts['cr'] }}</p>
+      </div>
+    </div>
+    <div class="metric-card metric-approve">
+      <div class="metric-icon">🧑‍🏫</div>
+      <div class="metric-content">
+        <h3>Teachers</h3>
+        <p class="metric-value">{{ role_counts['teacher'] }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div>
+        <h2>Non-Admin User Directory</h2>
+        <p class="muted-text">Search, filter, and manage users from one place.</p>
+      </div>
+      <div class="table-actions">
+        <input id="userSearch" type="search" placeholder="Search by name, roll, email, mobile" class="table-search" />
+        <select id="roleFilter" class="form-input table-filter">
+          <option value="all">All Roles</option>
+          <option value="student">Student</option>
+          <option value="cr">Class Representative</option>
+          <option value="teacher">Teacher</option>
+        </select>
+        <span class="record-count">{{ total_users }} users</span>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="data-table" id="adminUsersTable">
+        <thead>
+          <tr>
+            <th class="sortable">👤 Name</th>
+            <th class="sortable">💼 Role</th>
+            <th class="sortable">🆔 Roll No</th>
+            <th class="sortable">✉️ Email</th>
+            <th class="sortable">📞 Mobile</th>
+            <th class="sortable">📚 Section</th>
+            <th class="sortable">🏷️ Domain</th>
+            <th class="sortable">✅ Status</th>
+            <th>⚙️ Profile</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if users %}
+            {% for user in users %}
+              <tr>
+                <td>{{ user['name'] or user['username'] }}</td>
+                <td>{{ user['role']|upper }}</td>
+                <td>{{ user['roll_no'] or 'N/A' }}</td>
+                <td>{{ user['email'] or 'N/A' }}</td>
+                <td>{{ user['mobile'] or 'N/A' }}</td>
+                <td>{{ user['section'] or 'N/A' }}</td>
+                <td>{{ user['domain'] or 'N/A' }}</td>
+                <td>
+                  <span class="status-badge {{ 'active' if user['is_approved'] else 'pending' }}">
+                    {{ 'Approved' if user['is_approved'] else 'Pending' }}
+                  </span>
+                </td>
+                <td>
+                  <a href="{{ url_for('admin_user_profile', user_id=user['id']) }}" class="btn-primary">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="9" class="empty-state">No managed users found</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('userSearch');
+    const roleFilter = document.getElementById('roleFilter');
+    const table = document.getElementById('adminUsersTable');
+    const rows = table ? Array.from(table.tBodies[0].rows) : [];
+
+    function updateTable() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const selectedRole = roleFilter.value;
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+        const cells = Array.from(row.cells).map((cell) => cell.textContent.toLowerCase());
+        const textMatch = cells.some((value) => value.includes(searchTerm));
+        const roleValue = row.cells[1].textContent.toLowerCase();
+        const roleMatch = selectedRole === 'all' || roleValue === selectedRole;
+
+        if (textMatch && roleMatch) {
+          row.style.display = '';
+          visibleCount += 1;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      const recordCounter = document.querySelector('.table-header .record-count');
+      if (recordCounter) {
+        recordCounter.textContent = `${visibleCount} user${visibleCount === 1 ? '' : 's'}`;
+      }
+    }
+
+    const headers = table ? Array.from(table.tHead.querySelectorAll('th.sortable')) : [];
+    let sortState = { index: 0, direction: 1 };
+
+    function sortRows(index) {
+      const isNumeric = index === 2; // Roll No can be treated as numeric when possible
+      rows.sort((a, b) => {
+        const aText = a.cells[index].textContent.trim().toLowerCase();
+        const bText = b.cells[index].textContent.trim().toLowerCase();
+
+        if (isNumeric) {
+          const aNum = parseFloat(aText.replace(/[^0-9.-]/g, '')) || 0;
+          const bNum = parseFloat(bText.replace(/[^0-9.-]/g, '')) || 0;
+          return sortState.direction * (aNum - bNum);
+        }
+
+        if (aText < bText) return -1 * sortState.direction;
+        if (aText > bText) return 1 * sortState.direction;
+        return 0;
+      });
+
+      rows.forEach((row) => table.tBodies[0].appendChild(row));
+      updateTable();
+      headers.forEach((header, headerIndex) => {
+        header.classList.toggle('sorted-asc', headerIndex === sortState.index && sortState.direction === 1);
+        header.classList.toggle('sorted-desc', headerIndex === sortState.index && sortState.direction === -1);
+      });
+    }
+
+    headers.forEach((header, index) => {
+      header.addEventListener('click', () => {
+        const columnIndex = Array.from(header.parentElement.children).indexOf(header);
+        if (sortState.index === columnIndex) {
+          sortState.direction *= -1;
+        } else {
+          sortState.index = columnIndex;
+          sortState.direction = 1;
+        }
+        sortRows(columnIndex);
+      });
+    });
+
+    if (searchInput && roleFilter) {
+      searchInput.addEventListener('input', updateTable);
+      roleFilter.addEventListener('change', updateTable);
+    }
+  });
+</script>
+
+{% endblock %}

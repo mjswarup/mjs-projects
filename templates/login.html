@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Student Monitoring{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card login-card">
+      <div class="auth-header">
+        <h1>Welcome Back</h1>
+        <p>Sign in to your account</p>
+      </div>
+
+      {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('login') }}" class="auth-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required placeholder="Enter your username" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required placeholder="Enter your password" />
+        </div>
+
+        <button type="submit" class="btn-login">Sign In</button>
+      </form>
+
+      <div class="auth-divider">or</div>
+
+      <div class="auth-links">
+        <a href="{{ url_for('help') }}" class="link-secondary">
+          <span>❓</span> Need Help?
+        </a>
+        <a href="{{ url_for('forgot_password') }}" class="link-secondary">
+          <span>🔑</span> Forgot Password?
+        </a>
+      </div>
+
+      <div class="auth-footer">
+        <p>Don't have an account? <a href="{{ url_for('register') }}" class="link-primary">Create one now</a></p>
+      </div>
+    </div>
+
+    <div class="auth-features">
+      <div class="feature-item student-accent">
+        <div class="feature-icon">👨‍🎓</div>
+        <h3>Student Access</h3>
+        <p>Track your attendance and monitor your activity status in real-time</p>
+      </div>
+      <div class="feature-item teacher-accent">
+        <div class="feature-icon">👨‍🏫</div>
+        <h3>Teacher Portal</h3>
+        <p>Mark attendance for four daily sessions and manage records efficiently</p>
+      </div>
+      <div class="feature-item admin-accent">
+        <div class="feature-icon">👨‍💼</div>
+        <h3>Admin Panel</h3>
+        <p>Comprehensive monitoring and analytics for all students and activities</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

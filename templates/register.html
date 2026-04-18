@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration | Student Monitoring{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card register-card">
+      <div class="auth-header">
+        <h1>Student Registration</h1>
+        <p>Create your student account</p>
+      </div>
+
+      {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('register') }}" class="auth-form registration-form">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="roll_no">Roll Number *</label>
+            <input id="roll_no" name="roll_no" type="text" required placeholder="e.g., 2024001" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input id="name" name="name" type="text" required placeholder="Your full name" class="form-input" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="email">Email ID *</label>
+            <input id="email" name="email" type="email" required placeholder="your.email@university.edu" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label for="mobile">Mobile Number *</label>
+            <input id="mobile" name="mobile" type="tel" required placeholder="10-digit mobile number" class="form-input" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="section">Section *</label>
+            <select id="section" name="section" required class="form-input">
+              <option value="">Select Section</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="domain">Domain (Branch) *</label>
+            <select id="domain" name="domain" required class="form-input">
+              <option value="">Select Domain</option>
+              <option value="CSE">CSE - Computer Science & Engineering</option>
+              <option value="ECE">ECE - Electronics & Communication</option>
+              <option value="MECH">MECH - Mechanical Engineering</option>
+              <option value="EEE">EEE - Electrical & Electronics</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="username">Username *</label>
+            <input id="username" name="username" type="text" required placeholder="Create a username" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password *</label>
+            <input id="password" name="password" type="password" required placeholder="Min 6 characters" class="form-input" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password *</label>
+            <input id="confirm_password" name="confirm_password" type="password" required placeholder="Confirm your password" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label>Register As</label>
+            <div class="role-selector">
+              <label class="role-option">
+                <input type="radio" name="role" value="student" checked />
+                <span class="role-label student-role">Student</span>
+              </label>
+              <label class="role-option">
+                <input type="radio" name="role" value="cr" />
+                <span class="role-label teacher-role">Class Representative</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login student-login-btn">Register Now</button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a href="{{ url_for('index') }}" class="link-primary">Login here</a></p>
+        <p><a href="{{ url_for('help') }}" class="link-secondary">Need help?</a></p>
+      </div>
+    </div>
+
+    <div class="registration-info">
+      <div class="info-card">
+        <h3>📋 Registration Requirements</h3>
+        <ul>
+          <li>✓ Valid Roll Number</li>
+          <li>✓ Full Name</li>
+          <li>✓ Email Address</li>
+          <li>✓ Mobile Number</li>
+          <li>✓ Section (A-E)</li>
+          <li>✓ Domain/Branch</li>
+          <li>✓ Secure Password (6+ chars)</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3>⏳ What Happens Next?</h3>
+        <ul>
+          <li>1️⃣ Submit your registration</li>
+          <li>2️⃣ Admin reviews your details</li>
+          <li>3️⃣ Receive approval notification</li>
+          <li>4️⃣ Login and start tracking</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3>👨‍🎓 Domains Available</h3>
+        <div class="domain-list">
+          <span class="domain-badge cse">CSE</span>
+          <span class="domain-badge ece">ECE</span>
+          <span class="domain-badge mech">MECH</span>
+          <span class="domain-badge eee">EEE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
