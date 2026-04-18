@@ -38,9 +38,9 @@ http://127.0.0.1:5000/
 
 ## Test accounts
 
-- Admin: `swarup` / `swarup@22`
+- Admin: `admin` / `admin123`
 - Teacher: `teacher1` / `teacher123`
-- Teacher: `teacher2` / `teacher123`
+
 
 Students register through the website using the registration form. The registration form already includes the required roll number field, plus name, email, mobile, section, and domain.
 
